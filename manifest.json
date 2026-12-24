@@ -2,7 +2,7 @@
 "name": "MisterLab 11 — Gestione Calcio a 11",
 "short_name": "MisterLab 11",
 "description": "Web app per gestire la rosa, creare moduli, disegnare e animare schemi sulla lavagna tattica, archiviare esercizi e gestire il Match Day.",
-"start_url": "./misterlab11.html",
+"start_url": "./index.html",
 "display": "standalone",
 "orientation": "any",
 "background_color": "#0b1120",
