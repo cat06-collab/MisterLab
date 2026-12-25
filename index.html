@@ -560,6 +560,14 @@
       cursor: grabbing;
     }
 
+    .ball-node, .drill-item {
+      cursor: grab;
+    }
+
+    .ball-node:active, .drill-item:active {
+      cursor: grabbing;
+    }
+
     .bench-list {
       display: flex;
       flex-direction: column;
@@ -821,6 +829,12 @@
           <span class="nav-badge" id="badgeEsercizi">0</span>
         </button>
 
+        <button class="nav-btn" data-section="lavagna-esercizi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+          Lavagna Esercizi
+          <span class="nav-badge" id="badgeDrillBoards">0</span>
+        </button>
+
         <button class="nav-btn" data-section="programma">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           Programma
@@ -890,6 +904,7 @@
               <button class="btn btn-primary" id="btnNewFormation">+ Modulo</button>
               <button class="btn btn-danger btn-sm" id="btnDeleteFormation" style="display:none;">Elimina Modulo</button>
               <button class="btn btn-secondary" id="btnToggleOpponents">+ Avversari</button>
+              <button class="btn btn-secondary" id="btnToggleBall">+ Palla</button>
               <button class="btn btn-secondary" id="btnAutoFill">Auto-Schiera</button>
             </div>
           </div>
@@ -900,7 +915,13 @@
               <div class="keyframes-bar" id="keyframesBar">
                 <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Fotogrammi:</span>
                 <div id="keyframesChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
-                <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <select id="animSpeedSelect" class="input-ctrl" style="width:auto;padding:5px 8px;font-size:0.76rem;" title="Velocità riproduzione">
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                  </select>
                   <button class="btn btn-secondary btn-sm" id="btnAddKeyframe">+ Fotogramma</button>
                   <button class="btn btn-primary btn-sm" id="btnPlayAnimation">▶ Play Schema</button>
                   <button class="btn btn-danger btn-sm" id="btnClearKeyframes">Reset</button>
@@ -956,6 +977,7 @@
                   <g id="previewDrawLayer"></g>
                   <g id="opponentsLayer"></g>
                   <g id="playersLayer"></g>
+                  <g id="ballLayer"></g>
                 </svg>
               </div>
             </div>
@@ -1005,6 +1027,80 @@
           </div>
 
           <div class="cards-grid" id="drillsGrid"></div>
+        </section>
+
+        <!-- 3b. NUOVA SEZIONE LAVAGNA ESERCIZI -->
+        <section class="section-view" id="view-lavagna-esercizi">
+          <div class="page-header">
+            <div>
+              <h2>Lavagna Esercizi</h2>
+              <p>Disegna esercitazioni aggiungendo cinesini, conetti, scaletta, paletti, porticine, pedine e palla.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="btnAddDrillBall">+ Palla</button>
+              <button class="btn btn-secondary btn-sm" id="btnAddConeFlat">+ Cinesino</button>
+              <button class="btn btn-secondary btn-sm" id="btnAddConeTall">+ Conetto</button>
+              <button class="btn btn-secondary btn-sm" id="btnAddLadder">+ Scaletta</button>
+              <button class="btn btn-secondary btn-sm" id="btnAddPole">+ Paletto</button>
+              <button class="btn btn-secondary btn-sm" id="btnAddMiniGoal">+ Porticina</button>
+              <button class="btn btn-secondary btn-sm" id="btnAddDrillPlayer">+ Giocatore</button>
+              <button class="btn btn-danger btn-sm" id="btnClearDrillItems">Svuota Attrezzi</button>
+            </div>
+          </div>
+
+          <div class="tactics-layout">
+            <div class="panel">
+              <div class="tactics-toolbar">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" id="drillModeMove">Sposta</button>
+                  <button class="btn btn-secondary btn-sm" id="drillModeArrow">Freccia</button>
+                  <button class="btn btn-secondary btn-sm" id="drillModeDashed">Tratteggiata</button>
+                  <button class="btn btn-secondary btn-sm" id="drillModeZone">Zona</button>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button class="color-dot drill-color-dot active" data-color="#f59e0b" style="background:#f59e0b;"></button>
+                  <button class="color-dot drill-color-dot" data-color="#38bdf8" style="background:#38bdf8;"></button>
+                  <button class="color-dot drill-color-dot" data-color="#ef4444" style="background:#ef4444;"></button>
+                  <button class="color-dot drill-color-dot" data-color="#ffffff" style="background:#ffffff;"></button>
+                  <button class="btn btn-secondary btn-sm" id="btnUndoDrillDrawing">Annulla</button>
+                  <button class="btn btn-danger btn-sm" id="btnClearDrillDrawings">Pulisci</button>
+                </div>
+              </div>
+
+              <div class="pitch-container">
+                <svg id="drillPitchSvg" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="d-arrow-f59e0b" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0, 7 2.5, 0 5" fill="#f59e0b"/></marker>
+                    <marker id="d-arrow-38bdf8" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0, 7 2.5, 0 5" fill="#38bdf8"/></marker>
+                    <marker id="d-arrow-ef4444" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0, 7 2.5, 0 5" fill="#ef4444"/></marker>
+                    <marker id="d-arrow-ffffff" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0, 7 2.5, 0 5" fill="#ffffff"/></marker>
+                  </defs>
+                  <g id="drillPitchStripes"></g>
+                  <g stroke="rgba(255,255,255,0.65)" stroke-width="3" fill="none">
+                    <rect x="40" y="30" width="920" height="580"/>
+                    <line x1="500" y1="30" x2="500" y2="610" stroke-dasharray="10 10" stroke-opacity="0.45"/>
+                    <circle cx="500" cy="320" r="78" stroke-opacity="0.45"/>
+                  </g>
+                  <g id="drillDrawingsLayer"></g>
+                  <g id="drillPreviewDrawLayer"></g>
+                  <g id="drillItemsLayer"></g>
+                </svg>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-title">
+                  <span>Lavagne Esercizio Salvate</span>
+                  <button class="btn btn-primary btn-sm" id="btnSaveDrillBoard">Salva Disegno</button>
+                </div>
+                <div class="form-group" style="margin-bottom:10px;">
+                  <input type="text" id="drillBoardNameInput" class="input-ctrl" placeholder="Nome disegno (es. Rondò 4v2)" />
+                </div>
+                <div id="savedDrillBoardsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- 4. SEZIONE PROGRAMMA -->
@@ -1170,10 +1266,11 @@
   <div class="modal-overlay" id="modalDrill">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Nuovo Esercizio</h3>
+        <h3 id="modalDrillTitle">Nuovo Esercizio</h3>
         <button class="btn btn-sm" data-close="modalDrill">&times;</button>
       </div>
       <form id="drillForm">
+        <input type="hidden" id="drillId" />
         <div class="form-group">
           <label>Titolo</label>
           <input type="text" id="drillTitle" class="input-ctrl" required />
@@ -1192,6 +1289,30 @@
           <div class="form-group">
             <label>Durata (min)</label>
             <input type="number" id="drillDuration" class="input-ctrl" min="5" max="120" value="15" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Intensità</label>
+            <select id="drillIntensity" class="input-ctrl">
+              <option>Bassa</option>
+              <option selected>Media</option>
+              <option>Alta</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Giocatori (es. 8-12)</label>
+            <input type="text" id="drillPlayers" class="input-ctrl" placeholder="Es. 10 giocatori" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Spazio / Campo</label>
+            <input type="text" id="drillSpace" class="input-ctrl" placeholder="Es. 20x20m" />
+          </div>
+          <div class="form-group">
+            <label>Materiale necessario</label>
+            <input type="text" id="drillEquipment" class="input-ctrl" placeholder="Es. Cinesini, 2 palloni" />
           </div>
         </div>
         <div class="form-group">
@@ -1336,8 +1457,12 @@
           currentDrawings: [],
           keyframes: [],
           opponents: [],
+          ball: null,
           schemes: [],
           drills: [],
+          drillItems: [],
+          drillDrawings: [],
+          drillBoards: [],
           sessions: [],
           matches: []
         };
@@ -1352,11 +1477,16 @@
       let selectedSlotId = null;
       let animFrameId = null;
 
+      let drillMode = "move";
+      let drillDrawTool = "arrow";
+      let drillDrawColor = "#f59e0b";
+
+      // Stato live Match Day
       let matchSeconds = 0;
       let matchTimerId = null;
-      let selectedMatchPlayerId = null;
       let matchGoalsFor = 0;
       let matchGoalsAgainst = 0;
+      let selectedMatchPlayerId = null;
       let matchEvents = [];
 
       function loadState() {
@@ -1388,18 +1518,21 @@
         document.getElementById("badgeRosa").textContent = state.players.length;
         document.getElementById("badgeSchemi").textContent = state.schemes.length;
         document.getElementById("badgeEsercizi").textContent = state.drills.length;
+        document.getElementById("badgeDrillBoards").textContent = (state.drillBoards || []).length;
         document.getElementById("badgeProgramma").textContent = state.sessions.length;
         document.getElementById("badgeMatchDay").textContent = state.matches.length;
       }
 
       function buildPitchStripes() {
-        const g = document.getElementById("pitchStripes");
-        if (!g) return;
-        let html = "";
-        for (let i = 0; i < 10; i++) {
-          html += `<rect x="${i * 100}" y="0" width="100" height="640" fill="${i % 2 === 0 ? "#166534" : "#14532d"}"/>`;
-        }
-        g.innerHTML = html;
+        ["pitchStripes", "drillPitchStripes"].forEach(id => {
+          const g = document.getElementById(id);
+          if (!g) return;
+          let html = "";
+          for (let i = 0; i < 10; i++) {
+            html += `<rect x="${i * 100}" y="0" width="100" height="640" fill="${i % 2 === 0 ? "#166534" : "#14532d"}"/>`;
+          }
+          g.innerHTML = html;
+        });
       }
 
       // Navigazione
@@ -1411,6 +1544,7 @@
         document.querySelectorAll(".section-view").forEach(v => v.classList.toggle("active", v.id === `view-${section}`));
         sidebar.classList.remove("open");
         if (section === "tattica") renderTactics();
+        if (section === "lavagna-esercizi") renderDrillBoard();
         if (section === "programma") renderProgram();
         if (section === "matchday") renderMatchDay();
       }
@@ -1696,6 +1830,37 @@
         renderOpponents();
       });
 
+      function renderBall() {
+        const layer = document.getElementById("ballLayer");
+        if (!layer) return;
+        const btn = document.getElementById("btnToggleBall");
+        if (!state.ball) {
+          layer.innerHTML = "";
+          if (btn) btn.textContent = "+ Palla";
+          return;
+        }
+        if (btn) btn.textContent = "Rimuovi Palla";
+        layer.innerHTML = `
+          <g class="ball-node" transform="translate(${state.ball.x}, ${state.ball.y})">
+            <circle cx="0" cy="2" r="11" fill="rgba(0,0,0,0.4)"/>
+            <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+            <polygon points="0,-5 4.5,-1.5 2.8,3.8 -2.8,3.8 -4.5,-1.5" fill="#0f172a"/>
+          </g>
+        `;
+      }
+
+      document.getElementById("btnToggleBall").addEventListener("click", () => {
+        if (state.ball) {
+          state.ball = null;
+          showToast("Palla rimossa", "warning");
+        } else {
+          state.ball = { x: 500, y: 320 };
+          showToast("Palla aggiunta al campo");
+        }
+        saveState();
+        renderBall();
+      });
+
       function renderKeyframesBar() {
         const chips = document.getElementById("keyframesChips");
         if (!state.keyframes.length) {
@@ -1708,7 +1873,11 @@
       }
 
       document.getElementById("btnAddKeyframe").addEventListener("click", () => {
-        state.keyframes.push({ slots: state.currentSlots.map(s => ({ slotId: s.slotId, x: s.x, y: s.y })) });
+        state.keyframes.push({
+          slots: state.currentSlots.map(s => ({ slotId: s.slotId, x: s.x, y: s.y })),
+          opponents: (state.opponents || []).map(o => ({ id: o.id, x: o.x, y: o.y })),
+          ball: state.ball ? { x: state.ball.x, y: state.ball.y } : null
+        });
         saveState();
         renderKeyframesBar();
         showToast(`Fotogramma ${state.keyframes.length} salvato`);
@@ -1721,8 +1890,19 @@
           const t = state.currentSlots.find(s => s.slotId === ks.slotId);
           if (t) { t.x = ks.x; t.y = ks.y; }
         });
+        if (kf.opponents && kf.opponents.length) {
+          kf.opponents.forEach(ko => {
+            const o = (state.opponents || []).find(item => item.id === ko.id);
+            if (o) { o.x = ko.x; o.y = ko.y; }
+          });
+        }
+        if (kf.ball) {
+          state.ball = { x: kf.ball.x, y: kf.ball.y };
+        }
         saveState();
         renderPitchPlayers();
+        renderOpponents();
+        renderBall();
       };
 
       document.getElementById("btnClearKeyframes").addEventListener("click", () => {
@@ -1748,17 +1928,29 @@
         btnPlay.disabled = true;
         btnPlay.textContent = "⏳ Riproduzione...";
 
-        const stepDuration = 950;
+        const speed = parseFloat(document.getElementById("animSpeedSelect")?.value || "1") || 1;
+        const stepDuration = Math.round(950 / speed);
         let seg = 0;
         let start = null;
         const initialCoords = state.currentSlots.map(s => ({ slotId: s.slotId, x: s.x, y: s.y }));
+        const initialOpps = (state.opponents || []).map(o => ({ id: o.id, x: o.x, y: o.y }));
+        const initialBall = state.ball ? { x: state.ball.x, y: state.ball.y } : null;
 
-        // Posiziona subito i giocatori al Frame 1
+        // Posiziona subito al Frame 1
         kfs[0].slots.forEach(ks => {
           const t = state.currentSlots.find(s => s.slotId === ks.slotId);
           if (t) { t.x = ks.x; t.y = ks.y; }
         });
+        if (kfs[0].opponents && state.opponents) {
+          kfs[0].opponents.forEach(ko => {
+            const o = state.opponents.find(x => x.id === ko.id);
+            if (o) { o.x = ko.x; o.y = ko.y; }
+          });
+        }
+        if (kfs[0].ball) state.ball = { x: kfs[0].ball.x, y: kfs[0].ball.y };
         renderPitchPlayers();
+        renderOpponents();
+        renderBall();
 
         function tick(ts) {
           if (start === null) start = ts;
@@ -1772,7 +1964,23 @@
             slot.x = Math.round(a.x + (b.x - a.x) * ease);
             slot.y = Math.round(a.y + (b.y - a.y) * ease);
           });
+          if (state.opponents && state.opponents.length) {
+            state.opponents.forEach(opp => {
+              const a = (from.opponents || []).find(x => x.id === opp.id) || opp;
+              const b = (to.opponents || []).find(x => x.id === opp.id) || a;
+              opp.x = Math.round(a.x + (b.x - a.x) * ease);
+              opp.y = Math.round(a.y + (b.y - a.y) * ease);
+            });
+          }
+          if (from.ball && to.ball) {
+            state.ball = {
+              x: Math.round(from.ball.x + (to.ball.x - from.ball.x) * ease),
+              y: Math.round(from.ball.y + (to.ball.y - from.ball.y) * ease)
+            };
+          }
           renderPitchPlayers();
+          renderOpponents();
+          renderBall();
 
           if (p < 1) {
             animFrameId = requestAnimationFrame(tick);
@@ -1786,7 +1994,14 @@
                 const s = state.currentSlots.find(x => x.slotId === ic.slotId);
                 if (s) { s.x = ic.x; s.y = ic.y; }
               });
+              initialOpps.forEach(io => {
+                const o = (state.opponents || []).find(x => x.id === io.id);
+                if (o) { o.x = io.x; o.y = io.y; }
+              });
+              state.ball = initialBall;
               renderPitchPlayers();
+              renderOpponents();
+              renderBall();
               btnPlay.disabled = false;
               btnPlay.textContent = "▶ Play Schema";
               animFrameId = null;
@@ -1890,7 +2105,8 @@
           slots: JSON.parse(JSON.stringify(state.currentSlots)),
           drawings: JSON.parse(JSON.stringify(state.currentDrawings)),
           keyframes: JSON.parse(JSON.stringify(state.keyframes || [])),
-          opponents: JSON.parse(JSON.stringify(state.opponents || []))
+          opponents: JSON.parse(JSON.stringify(state.opponents || [])),
+          ball: state.ball ? { ...state.ball } : null
         });
         saveState();
         renderSavedSchemes();
@@ -1905,6 +2121,7 @@
         state.currentDrawings = JSON.parse(JSON.stringify(sc.drawings || []));
         state.keyframes = JSON.parse(JSON.stringify(sc.keyframes || []));
         state.opponents = JSON.parse(JSON.stringify(sc.opponents || []));
+        state.ball = sc.ball ? { ...sc.ball } : null;
         saveState();
         renderTactics();
         showToast(`Caricato: ${sc.name}`);
@@ -1964,6 +2181,7 @@
       const previewLayer = document.getElementById("previewDrawLayer");
       let draggingSlotId = null;
       let draggingOppId = null;
+      let draggingBall = false;
       let isDrawing = false;
       let drawStart = null;
 
@@ -1978,10 +2196,14 @@
       }
 
       svg.addEventListener("pointerdown", e => {
+        const ballNode = e.target.closest(".ball-node");
         const node = e.target.closest(".pitch-node");
         const oppNode = e.target.closest(".opp-node");
         if (tacticsMode === "move") {
-          if (oppNode) {
+          if (ballNode) {
+            draggingBall = true;
+            svg.setPointerCapture(e.pointerId);
+          } else if (oppNode) {
             draggingOppId = oppNode.dataset.opp;
             svg.setPointerCapture(e.pointerId);
           } else if (node) {
@@ -2004,7 +2226,12 @@
 
       svg.addEventListener("pointermove", e => {
         const pt = getSvgPoint(e);
-        if (tacticsMode === "move" && draggingOppId) {
+        if (tacticsMode === "move" && draggingBall && state.ball) {
+          state.ball.x = Math.round(pt.x);
+          state.ball.y = Math.round(pt.y);
+          const g = svg.querySelector(".ball-node");
+          if (g) g.setAttribute("transform", `translate(${state.ball.x}, ${state.ball.y})`);
+        } else if (tacticsMode === "move" && draggingOppId) {
           const opp = (state.opponents || []).find(o => o.id === draggingOppId);
           if (opp) {
             opp.x = Math.round(pt.x);
@@ -2033,6 +2260,7 @@
       });
 
       svg.addEventListener("pointerup", e => {
+        if (draggingBall) { draggingBall = false; saveState(); }
         if (draggingOppId) { draggingOppId = null; saveState(); }
         if (draggingSlotId) { draggingSlotId = null; saveState(); }
         if (isDrawing && drawStart) {
@@ -2054,6 +2282,7 @@
         renderDrawings();
         renderOpponents();
         renderPitchPlayers();
+        renderBall();
         renderBench();
         renderSavedSchemes();
         updateSelectedHint();
@@ -2069,13 +2298,20 @@
         }
         grid.innerHTML = items.map(d => `
           <article class="player-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <strong>${escapeHtml(d.title)}</strong>
               <span class="tag tag-status-Disponibile">${d.duration}'</span>
             </div>
-            <span class="tag tag-neutral" style="align-self:flex-start;">${escapeHtml(d.category)}</span>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <span class="tag tag-neutral">${escapeHtml(d.category)}</span>
+              ${d.intensity ? `<span class="tag tag-status-${d.intensity === "Alta" ? "Infortunato" : (d.intensity === "Media" ? "In-dubbio" : "Disponibile")}">Intensità: ${escapeHtml(d.intensity)}</span>` : ""}
+              ${d.players ? `<span class="tag tag-neutral">👥 ${escapeHtml(d.players)}</span>` : ""}
+              ${d.space ? `<span class="tag tag-neutral">📐 ${escapeHtml(d.space)}</span>` : ""}
+            </div>
+            ${d.equipment ? `<div style="font-size:0.78rem;color:var(--amber);font-weight:600;">🧰 ${escapeHtml(d.equipment)}</div>` : ""}
             <div class="player-notes">${escapeHtml(d.desc || "Nessuna descrizione.")}</div>
             <div class="card-actions">
+              <button class="btn btn-secondary btn-sm" onclick="window.__editDrill('${d.id}')">Modifica</button>
               <button class="btn btn-danger btn-sm" onclick="window.__deleteDrill('${d.id}')">Elimina</button>
             </div>
           </article>
@@ -2092,29 +2328,285 @@
 
       document.getElementById("btnAddDrill").addEventListener("click", () => {
         document.getElementById("drillForm").reset();
+        document.getElementById("drillId").value = "";
+        document.getElementById("modalDrillTitle").textContent = "Nuovo Esercizio";
         openModal("modalDrill");
       });
 
       document.getElementById("drillForm").addEventListener("submit", e => {
         e.preventDefault();
-        state.drills.push({
-          id: uid("dr"),
+        const id = document.getElementById("drillId").value;
+        const payload = {
+          id: id || uid("dr"),
           title: document.getElementById("drillTitle").value.trim(),
           category: document.getElementById("drillCategory").value,
           duration: parseInt(document.getElementById("drillDuration").value, 10) || 15,
+          intensity: document.getElementById("drillIntensity").value,
+          players: document.getElementById("drillPlayers").value.trim(),
+          space: document.getElementById("drillSpace").value.trim(),
+          equipment: document.getElementById("drillEquipment").value.trim(),
           desc: document.getElementById("drillDesc").value.trim()
-        });
+        };
+        if (id) {
+          const idx = state.drills.findIndex(d => d.id === id);
+          if (idx >= 0) state.drills[idx] = payload;
+          showToast("Esercizio aggiornato");
+        } else {
+          state.drills.push(payload);
+          showToast("Esercizio aggiunto");
+        }
         saveState();
         closeModal("modalDrill");
         renderDrills();
-        showToast("Esercizio aggiunto");
       });
+
+      window.__editDrill = id => {
+        const d = state.drills.find(item => item.id === id);
+        if (!d) return;
+        document.getElementById("drillId").value = d.id;
+        document.getElementById("drillTitle").value = d.title || "";
+        document.getElementById("drillCategory").value = d.category || "Possesso";
+        document.getElementById("drillDuration").value = d.duration || 15;
+        document.getElementById("drillIntensity").value = d.intensity || "Media";
+        document.getElementById("drillPlayers").value = d.players || "";
+        document.getElementById("drillSpace").value = d.space || "";
+        document.getElementById("drillEquipment").value = d.equipment || "";
+        document.getElementById("drillDesc").value = d.desc || "";
+        document.getElementById("modalDrillTitle").textContent = "Modifica Esercizio";
+        openModal("modalDrill");
+      };
 
       window.__deleteDrill = id => {
         state.drills = state.drills.filter(d => d.id !== id);
         saveState();
         renderDrills();
       };
+
+      // ======================== 3b. LAVAGNA ESERCIZI ========================
+      function renderDrillDrawings() {
+        const layer = document.getElementById("drillDrawingsLayer");
+        if (!layer) return;
+        layer.innerHTML = (state.drillDrawings || []).map(d => {
+          const clean = d.color.replace("#", "");
+          if (d.tool === "zone") {
+            const x = Math.min(d.x1, d.x2), y = Math.min(d.y1, d.y2);
+            const w = Math.abs(d.x2 - d.x1), h = Math.abs(d.y2 - d.y1);
+            return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${d.color}" fill-opacity="0.18" stroke="${d.color}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+          }
+          const dash = d.tool === "dashed" ? `stroke-dasharray="9 6"` : "";
+          return `<line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="${d.color}" stroke-width="3" stroke-linecap="round" ${dash} marker-end="url(#d-arrow-${clean})"/>`;
+        }).join("");
+      }
+
+      function renderDrillItems() {
+        const layer = document.getElementById("drillItemsLayer");
+        if (!layer) return;
+        layer.innerHTML = (state.drillItems || []).map(it => {
+          let shape = "";
+          if (it.type === "ball") {
+            shape = `<circle cx="0" cy="0" r="10" fill="#fff" stroke="#0f172a" stroke-width="1.5"/><polygon points="0,-5 4.5,-1.5 2.8,3.8 -2.8,3.8 -4.5,-1.5" fill="#0f172a"/>`;
+          } else if (it.type === "coneFlat") {
+            shape = `<ellipse cx="0" cy="2" rx="10" ry="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><ellipse cx="0" cy="2" rx="3" ry="1.8" fill="#14532d"/>`;
+          } else if (it.type === "coneTall") {
+            shape = `<polygon points="0,-13 10,8 -10,8" fill="#f97316" stroke="#fff" stroke-width="1.2"/><line x1="-6" y1="2" x2="6" y2="2" stroke="#fff" stroke-width="2"/>`;
+          } else if (it.type === "ladder") {
+            shape = `<rect x="-12" y="-36" width="24" height="72" fill="rgba(0,0,0,0.12)" stroke="#facc15" stroke-width="2.5"/><line x1="-12" y1="-18" x2="12" y2="-18" stroke="#facc15" stroke-width="2.5"/><line x1="-12" y1="0" x2="12" y2="0" stroke="#facc15" stroke-width="2.5"/><line x1="-12" y1="18" x2="12" y2="18" stroke="#facc15" stroke-width="2.5"/>`;
+          } else if (it.type === "pole") {
+            shape = `<line x1="0" y1="-22" x2="0" y2="10" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="10" rx="6" ry="3" fill="#0f172a"/>`;
+          } else if (it.type === "miniGoal") {
+            shape = `<rect x="-24" y="-10" width="48" height="20" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3"/>`;
+          } else {
+            shape = `<circle cx="0" cy="0" r="17" fill="#10b981" stroke="#f8fafc" stroke-width="2.5"/><text x="0" y="5" text-anchor="middle" fill="#052e16" font-size="11" font-weight="900">G</text>`;
+          }
+          return `<g class="drill-item" data-ditem="${it.id}" transform="translate(${it.x}, ${it.y})">${shape}</g>`;
+        }).join("");
+      }
+
+      function addDrillItem(type, label) {
+        if (!state.drillItems) state.drillItems = [];
+        const offset = (state.drillItems.length % 7) * 18;
+        state.drillItems.push({ id: uid("di"), type, x: 480 + offset, y: 300 + (offset % 54) });
+        saveState();
+        renderDrillItems();
+        showToast(`${label} aggiunto`);
+      }
+
+      document.getElementById("btnAddDrillBall").addEventListener("click", () => addDrillItem("ball", "Palla"));
+      document.getElementById("btnAddConeFlat").addEventListener("click", () => addDrillItem("coneFlat", "Cinesino"));
+      document.getElementById("btnAddConeTall").addEventListener("click", () => addDrillItem("coneTall", "Conetto"));
+      document.getElementById("btnAddLadder").addEventListener("click", () => addDrillItem("ladder", "Scaletta"));
+      document.getElementById("btnAddPole").addEventListener("click", () => addDrillItem("pole", "Paletto"));
+      document.getElementById("btnAddMiniGoal").addEventListener("click", () => addDrillItem("miniGoal", "Porticina"));
+      document.getElementById("btnAddDrillPlayer").addEventListener("click", () => addDrillItem("player", "Giocatore"));
+
+      document.getElementById("btnClearDrillItems").addEventListener("click", () => {
+        state.drillItems = [];
+        saveState();
+        renderDrillItems();
+        showToast("Attrezzi rimossi", "warning");
+      });
+
+      function setDrillToolMode(mode, tool = null) {
+        drillMode = mode;
+        if (tool) drillDrawTool = tool;
+        ["drillModeMove", "drillModeArrow", "drillModeDashed", "drillModeZone"].forEach(id => {
+          const btn = document.getElementById(id);
+          btn.classList.remove("btn-primary");
+          btn.classList.add("btn-secondary");
+        });
+        const activeId = mode === "move" ? "drillModeMove" : (tool === "arrow" ? "drillModeArrow" : (tool === "dashed" ? "drillModeDashed" : "drillModeZone"));
+        const activeBtn = document.getElementById(activeId);
+        activeBtn.classList.remove("btn-secondary");
+        activeBtn.classList.add("btn-primary");
+      }
+
+      document.getElementById("drillModeMove").addEventListener("click", () => setDrillToolMode("move"));
+      document.getElementById("drillModeArrow").addEventListener("click", () => setDrillToolMode("draw", "arrow"));
+      document.getElementById("drillModeDashed").addEventListener("click", () => setDrillToolMode("draw", "dashed"));
+      document.getElementById("drillModeZone").addEventListener("click", () => setDrillToolMode("draw", "zone"));
+
+      document.querySelectorAll(".drill-color-dot").forEach(dot => {
+        dot.addEventListener("click", () => {
+          drillDrawColor = dot.dataset.color;
+          document.querySelectorAll(".drill-color-dot").forEach(d => d.classList.toggle("active", d === dot));
+        });
+      });
+
+      document.getElementById("btnUndoDrillDrawing").addEventListener("click", () => {
+        if (!state.drillDrawings || !state.drillDrawings.length) return;
+        state.drillDrawings.pop();
+        saveState();
+        renderDrillDrawings();
+      });
+
+      document.getElementById("btnClearDrillDrawings").addEventListener("click", () => {
+        state.drillDrawings = [];
+        saveState();
+        renderDrillDrawings();
+      });
+
+      const dSvg = document.getElementById("drillPitchSvg");
+      const dPreview = document.getElementById("drillPreviewDrawLayer");
+      let draggingDrillItemId = null;
+      let dDrawing = false;
+      let dStart = null;
+
+      function getDrillSvgPoint(evt) {
+        const pt = dSvg.createSVGPoint();
+        pt.x = evt.clientX;
+        pt.y = evt.clientY;
+        const ctm = dSvg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const p = pt.matrixTransform(ctm.inverse());
+        return { x: Math.max(40, Math.min(960, p.x)), y: Math.max(30, Math.min(610, p.y)) };
+      }
+
+      dSvg.addEventListener("pointerdown", e => {
+        const item = e.target.closest(".drill-item");
+        if (drillMode === "move" && item) {
+          draggingDrillItemId = item.dataset.ditem;
+          dSvg.setPointerCapture(e.pointerId);
+        } else if (drillMode === "draw") {
+          dDrawing = true;
+          dStart = getDrillSvgPoint(e);
+          dSvg.setPointerCapture(e.pointerId);
+        }
+      });
+
+      dSvg.addEventListener("pointermove", e => {
+        const pt = getDrillSvgPoint(e);
+        if (drillMode === "move" && draggingDrillItemId) {
+          const it = (state.drillItems || []).find(x => x.id === draggingDrillItemId);
+          if (it) {
+            it.x = Math.round(pt.x);
+            it.y = Math.round(pt.y);
+            const g = dSvg.querySelector(`.drill-item[data-ditem="${draggingDrillItemId}"]`);
+            if (g) g.setAttribute("transform", `translate(${it.x}, ${it.y})`);
+          }
+        } else if (drillMode === "draw" && dDrawing && dStart) {
+          if (drillDrawTool === "zone") {
+            const x = Math.min(dStart.x, pt.x), y = Math.min(dStart.y, pt.y);
+            const w = Math.abs(pt.x - dStart.x), h = Math.abs(pt.y - dStart.y);
+            dPreview.innerHTML = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${drillDrawColor}" fill-opacity="0.18" stroke="${drillDrawColor}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+          } else {
+            const dash = drillDrawTool === "dashed" ? `stroke-dasharray="9 6"` : "";
+            dPreview.innerHTML = `<line x1="${dStart.x}" y1="${dStart.y}" x2="${pt.x}" y2="${pt.y}" stroke="${drillDrawColor}" stroke-width="3" ${dash}/>`;
+          }
+        }
+      });
+
+      dSvg.addEventListener("pointerup", e => {
+        if (draggingDrillItemId) { draggingDrillItemId = null; saveState(); }
+        if (dDrawing && dStart) {
+          const end = getDrillSvgPoint(e);
+          if (Math.hypot(end.x - dStart.x, end.y - dStart.y) > 18) {
+            if (!state.drillDrawings) state.drillDrawings = [];
+            state.drillDrawings.push({ tool: drillDrawTool, color: drillDrawColor, x1: Math.round(dStart.x), y1: Math.round(dStart.y), x2: Math.round(end.x), y2: Math.round(end.y) });
+            saveState();
+            renderDrillDrawings();
+          }
+          dPreview.innerHTML = "";
+          dDrawing = false;
+          dStart = null;
+        }
+      });
+
+      function renderSavedDrillBoards() {
+        const list = document.getElementById("savedDrillBoardsList");
+        if (!list) return;
+        const boards = state.drillBoards || [];
+        if (!boards.length) {
+          list.innerHTML = `<div style="font-size:0.8rem;color:var(--text-soft);">Nessun disegno salvato.</div>`;
+          return;
+        }
+        list.innerHTML = boards.map(b => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--bg-app);border:1px solid var(--border);border-radius:8px;">
+            <span style="font-size:0.82rem;font-weight:700;">${escapeHtml(b.name)}</span>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-secondary btn-sm" onclick="window.__loadDrillBoard('${b.id}')">Carica</button>
+              <button class="btn btn-danger btn-sm" onclick="window.__deleteDrillBoard('${b.id}')">&times;</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("btnSaveDrillBoard").addEventListener("click", () => {
+        if (!state.drillBoards) state.drillBoards = [];
+        const input = document.getElementById("drillBoardNameInput");
+        const name = input.value.trim() || `Esercizio Disegnato ${state.drillBoards.length + 1}`;
+        state.drillBoards.unshift({
+          id: uid("db"),
+          name,
+          items: JSON.parse(JSON.stringify(state.drillItems || [])),
+          drawings: JSON.parse(JSON.stringify(state.drillDrawings || []))
+        });
+        input.value = "";
+        saveState();
+        renderSavedDrillBoards();
+        showToast("Disegno esercizio salvato");
+      });
+
+      window.__loadDrillBoard = id => {
+        const b = (state.drillBoards || []).find(x => x.id === id);
+        if (!b) return;
+        state.drillItems = JSON.parse(JSON.stringify(b.items || []));
+        state.drillDrawings = JSON.parse(JSON.stringify(b.drawings || []));
+        saveState();
+        renderDrillBoard();
+        showToast(`Caricato: ${b.name}`);
+      };
+
+      window.__deleteDrillBoard = id => {
+        state.drillBoards = (state.drillBoards || []).filter(x => x.id !== id);
+        saveState();
+        renderSavedDrillBoards();
+      };
+
+      function renderDrillBoard() {
+        renderDrillDrawings();
+        renderDrillItems();
+        renderSavedDrillBoards();
+      }
 
       // ======================== 4. PROGRAMMA ========================
       function renderProgram() {
@@ -2388,6 +2880,7 @@
         renderRosa();
         renderTactics();
         renderDrills();
+        renderDrillBoard();
         renderProgram();
         renderMatchDay();
       }
