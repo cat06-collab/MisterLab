@@ -835,6 +835,12 @@
           <span class="nav-badge" id="badgeDrillBoards">0</span>
         </button>
 
+        <button class="nav-btn" data-section="calcio7">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5v14"/></svg>
+          Calcio a 7
+          <span class="nav-badge" id="badgeC7">0</span>
+        </button>
+
         <button class="nav-btn" data-section="programma">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           Programma
@@ -1034,7 +1040,7 @@
           <div class="page-header">
             <div>
               <h2>Lavagna Esercizi</h2>
-              <p>Disegna esercitazioni aggiungendo cinesini, conetti, scaletta, paletti, porticine, pedine e palla.</p>
+              <p>Disegna esercitazioni aggiungendo cinesini, conetti, scaletta, paletti, porticine, pedine, palla e note.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-secondary btn-sm" id="btnAddDrillBall">+ Palla</button>
@@ -1044,12 +1050,31 @@
               <button class="btn btn-secondary btn-sm" id="btnAddPole">+ Paletto</button>
               <button class="btn btn-secondary btn-sm" id="btnAddMiniGoal">+ Porticina</button>
               <button class="btn btn-secondary btn-sm" id="btnAddDrillPlayer">+ Giocatore</button>
+              <button class="btn btn-amber btn-sm" id="btnAddDrillNote">+ Nota</button>
+              <button class="btn btn-secondary btn-sm" id="btnToggleDrillGrid">Griglia</button>
+              <button class="btn btn-secondary btn-sm" id="btnUndoDrillItem">Annulla Attrezzo</button>
               <button class="btn btn-danger btn-sm" id="btnClearDrillItems">Svuota Attrezzi</button>
             </div>
           </div>
 
           <div class="tactics-layout">
             <div class="panel">
+              <div class="keyframes-bar" id="drillKeyframesBar">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Fotogrammi:</span>
+                <div id="drillKeyframesChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+                <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <select id="drillAnimSpeedSelect" class="input-ctrl" style="width:auto;padding:5px 8px;font-size:0.76rem;" title="Velocità riproduzione">
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                  </select>
+                  <button class="btn btn-secondary btn-sm" id="btnAddDrillKeyframe">+ Fotogramma</button>
+                  <button class="btn btn-primary btn-sm" id="btnPlayDrillAnimation">▶ Play</button>
+                  <button class="btn btn-danger btn-sm" id="btnClearDrillKeyframes">Reset</button>
+                </div>
+              </div>
+
               <div class="tactics-toolbar">
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button class="btn btn-primary btn-sm" id="drillModeMove">Sposta</button>
@@ -1076,10 +1101,12 @@
                     <marker id="d-arrow-ffffff" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0, 7 2.5, 0 5" fill="#ffffff"/></marker>
                   </defs>
                   <g id="drillPitchStripes"></g>
-                  <g stroke="rgba(255,255,255,0.65)" stroke-width="3" fill="none">
+                  <g id="drillGridLayer" style="display:none;"></g>
+                  <g stroke="rgba(255,255,255,0.68)" stroke-width="3" fill="none">
                     <rect x="40" y="30" width="920" height="580"/>
-                    <line x1="500" y1="30" x2="500" y2="610" stroke-dasharray="10 10" stroke-opacity="0.45"/>
-                    <circle cx="500" cy="320" r="78" stroke-opacity="0.45"/>
+                    <line x1="500" y1="30" x2="500" y2="610"/>
+                    <circle cx="500" cy="320" r="70"/>
+                    <circle cx="500" cy="320" r="4" fill="#fff"/>
                   </g>
                   <g id="drillDrawingsLayer"></g>
                   <g id="drillPreviewDrawLayer"></g>
@@ -1090,14 +1117,77 @@
 
             <div style="display:flex;flex-direction:column;gap:14px;">
               <div class="panel">
-                <div class="panel-title">
-                  <span>Lavagne Esercizio Salvate</span>
-                  <button class="btn btn-primary btn-sm" id="btnSaveDrillBoard">Salva Disegno</button>
-                </div>
-                <div class="form-group" style="margin-bottom:10px;">
-                  <input type="text" id="drillBoardNameInput" class="input-ctrl" placeholder="Nome disegno (es. Rondò 4v2)" />
+                <div class="panel-title"><span>Salva / Carica Esercizio Disegnato</span></div>
+                <div style="display:flex;gap:8px;margin-bottom:10px;">
+                  <input type="text" id="drillBoardNameInput" class="input-ctrl" placeholder="Nome esercizio..." />
+                  <button class="btn btn-primary btn-sm" id="btnSaveDrillBoard">Salva</button>
                 </div>
                 <div id="savedDrillBoardsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3c. SEZIONE CALCIO A 7 -->
+        <section class="section-view" id="view-calcio7">
+          <div class="page-header">
+            <div>
+              <h2>Calcio a 7</h2>
+              <p>Gestisci la rosa dedicata, scegli il modulo e anima gli schemi del Calcio a 7.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="c7FormationSelect" class="input-ctrl" style="width:auto;min-width:130px;">
+                <option value="2-3-1">2-3-1</option>
+                <option value="3-2-1">3-2-1</option>
+                <option value="2-2-2">2-2-2</option>
+              </select>
+              <button class="btn btn-primary" id="btnAddC7Player">+ Aggiungi Giocatrice</button>
+            </div>
+          </div>
+
+          <div class="tactics-layout">
+            <div class="panel">
+              <div class="keyframes-bar" id="c7KeyframesBar">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Fotogrammi C7:</span>
+                <div id="c7KeyframesChips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+                <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <select id="c7AnimSpeedSelect" class="input-ctrl" style="width:auto;padding:5px 8px;font-size:0.76rem;" title="Velocità riproduzione">
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                  </select>
+                  <button class="btn btn-secondary btn-sm" id="btnAddC7Keyframe">+ Fotogramma</button>
+                  <button class="btn btn-primary btn-sm" id="btnPlayC7Animation">▶ Play Schema</button>
+                  <button class="btn btn-danger btn-sm" id="btnClearC7Keyframes">Reset</button>
+                </div>
+              </div>
+
+              <div class="pitch-container">
+                <svg id="c7PitchSvg" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+                  <g id="c7PitchStripes"></g>
+                  <g stroke="rgba(255,255,255,0.75)" stroke-width="3" fill="none">
+                    <rect x="70" y="55" width="860" height="530" rx="8"/>
+                    <line x1="500" y1="55" x2="500" y2="585"/>
+                    <circle cx="500" cy="320" r="68"/>
+                    <circle cx="500" cy="320" r="4" fill="#fff"/>
+                    <rect x="70" y="185" width="120" height="270"/>
+                    <rect x="810" y="185" width="120" height="270"/>
+                    <rect x="54" y="275" width="16" height="90"/>
+                    <rect x="930" y="275" width="16" height="90"/>
+                  </g>
+                  <g id="c7PlayersLayer"></g>
+                </svg>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-title"><span>Rosa Calcio a 7</span></div>
+                <p id="c7SelectedHint" style="font-size:0.8rem;color:var(--amber);margin-bottom:10px;">
+                  Clicca su una pedina sul campo per assegnare una giocatrice.
+                </p>
+                <div class="bench-list" id="c7RosterList"></div>
               </div>
             </div>
           </div>
@@ -1349,16 +1439,16 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Focus</label>
-            <input type="text" id="sessionTitle" class="input-ctrl" placeholder="Es. Costruzione" required />
+            <label>Titolo Seduta</label>
+            <input type="text" id="sessionTitle" class="input-ctrl" placeholder="Es. Possesso e Transizioni" required />
           </div>
         </div>
         <div class="form-group">
-          <label>Esercizi (Ctrl/Cmd per selezione multipla)</label>
-          <select id="sessionDrills" multiple style="height:95px;"></select>
+          <label>Esercizi Collegati</label>
+          <select id="sessionDrills" class="input-ctrl" multiple style="min-height:90px;"></select>
         </div>
         <div class="form-group">
-          <label>Schema Tattico collegato</label>
+          <label>Schema Tattico Collegato</label>
           <select id="sessionScheme" class="input-ctrl"></select>
         </div>
         <div class="form-group">
@@ -1367,6 +1457,62 @@
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-close="modalSession">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva Seduta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE NOTA LAVAGNA ESERCIZI -->
+  <div class="modal-overlay" id="modalDrillNote">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-header">
+        <h3>Aggiungi Nota sul Campo</h3>
+        <button class="btn btn-sm" data-close="modalDrillNote">&times;</button>
+      </div>
+      <form id="drillNoteForm">
+        <div class="form-group">
+          <label>Testo della nota</label>
+          <input type="text" id="drillNoteText" class="input-ctrl" placeholder="Es. Pressing forte su ricezione" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="modalDrillNote">Annulla</button>
+          <button type="submit" class="btn btn-primary">Inserisci Nota</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE GIOCATRICE CALCIO A 7 -->
+  <div class="modal-overlay" id="modalC7Player">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="modalC7PlayerTitle">Nuova Giocatrice (Calcio a 7)</h3>
+        <button class="btn btn-sm" data-close="modalC7Player">&times;</button>
+      </div>
+      <form id="c7PlayerForm">
+        <input type="hidden" id="c7PlayerId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome</label>
+            <input type="text" id="c7PlayerName" class="input-ctrl" required />
+          </div>
+          <div class="form-group">
+            <label>Numero</label>
+            <input type="number" id="c7PlayerNumber" class="input-ctrl" min="1" max="99" value="10" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Ruolo</label>
+          <select id="c7PlayerRole" class="input-ctrl">
+            <option value="P">Portiere</option>
+            <option value="D">Difensore</option>
+            <option value="C">Centrocampista</option>
+            <option value="A">Attaccante</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="modalC7Player">Annulla</button>
           <button type="submit" class="btn btn-primary">Salva</button>
         </div>
       </form>
@@ -1377,15 +1523,15 @@
   <div class="modal-overlay" id="modalConfirmReset">
     <div class="modal-card" style="max-width:400px;">
       <div class="modal-header">
-        <h3>Conferma Reset</h3>
+        <h3>Svuota Tutto</h3>
         <button class="btn btn-sm" data-close="modalConfirmReset">&times;</button>
       </div>
       <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.5;">
-        Vuoi davvero svuotare tutti i dati (rosa, moduli personalizzati, schemi, esercizi, programma e tabellini)?
+        Sei sicuro di voler eliminare definitivamente tutti i dati salvati (rosa, schemi, esercizi, lavagne e tabellini)?
       </p>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" data-close="modalConfirmReset">Annulla</button>
-        <button type="button" class="btn btn-danger" id="btnConfirmResetYes">Svuota Tutto</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmResetYes">Sì, svuota tutto</button>
       </div>
     </div>
   </div>
@@ -1421,6 +1567,27 @@
           { x: 410, y: 245, role: "C" }, { x: 410, y: 395, role: "C" },
           { x: 615, y: 140, role: "A" }, { x: 625, y: 320, role: "C" }, { x: 615, y: 500, role: "A" },
           { x: 800, y: 320, role: "A" }
+        ]
+      };
+
+      const C7_FORMATIONS = {
+        "2-3-1": [
+          { x: 130, y: 320, role: "P" },
+          { x: 310, y: 205, role: "D" }, { x: 310, y: 435, role: "D" },
+          { x: 540, y: 155, role: "C" }, { x: 520, y: 320, role: "C" }, { x: 540, y: 485, role: "C" },
+          { x: 760, y: 320, role: "A" }
+        ],
+        "3-2-1": [
+          { x: 130, y: 320, role: "P" },
+          { x: 300, y: 155, role: "D" }, { x: 280, y: 320, role: "D" }, { x: 300, y: 485, role: "D" },
+          { x: 540, y: 225, role: "C" }, { x: 540, y: 415, role: "C" },
+          { x: 760, y: 320, role: "A" }
+        ],
+        "2-2-2": [
+          { x: 130, y: 320, role: "P" },
+          { x: 310, y: 210, role: "D" }, { x: 310, y: 430, role: "D" },
+          { x: 530, y: 210, role: "C" }, { x: 530, y: 430, role: "C" },
+          { x: 750, y: 220, role: "A" }, { x: 750, y: 420, role: "A" }
         ]
       };
 
@@ -1463,6 +1630,18 @@
           drillItems: [],
           drillDrawings: [],
           drillBoards: [],
+          drillKeyframes: [],
+          drillShowGrid: false,
+          c7Players: [],
+          c7Formation: "2-3-1",
+          c7Keyframes: [],
+          c7Slots: C7_FORMATIONS["2-3-1"].map((pos, idx) => ({
+            slotId: `c7s${idx}`,
+            x: pos.x,
+            y: pos.y,
+            role: pos.role,
+            playerId: null
+          })),
           sessions: [],
           matches: []
         };
@@ -1480,8 +1659,9 @@
       let drillMode = "move";
       let drillDrawTool = "arrow";
       let drillDrawColor = "#f59e0b";
-
-      // Stato live Match Day
+      let drillAnimFrameId = null;
+      let c7AnimFrameId = null;
+      let selectedC7SlotId = null;
       let matchSeconds = 0;
       let matchTimerId = null;
       let matchGoalsFor = 0;
@@ -1519,12 +1699,14 @@
         document.getElementById("badgeSchemi").textContent = state.schemes.length;
         document.getElementById("badgeEsercizi").textContent = state.drills.length;
         document.getElementById("badgeDrillBoards").textContent = (state.drillBoards || []).length;
+        const c7Badge = document.getElementById("badgeC7");
+        if (c7Badge) c7Badge.textContent = (state.c7Players || []).length;
         document.getElementById("badgeProgramma").textContent = state.sessions.length;
         document.getElementById("badgeMatchDay").textContent = state.matches.length;
       }
 
       function buildPitchStripes() {
-        ["pitchStripes", "drillPitchStripes"].forEach(id => {
+        ["pitchStripes", "drillPitchStripes", "c7PitchStripes"].forEach(id => {
           const g = document.getElementById(id);
           if (!g) return;
           let html = "";
@@ -1533,6 +1715,21 @@
           }
           g.innerHTML = html;
         });
+        buildDrillGrid();
+      }
+
+      function buildDrillGrid() {
+        const g = document.getElementById("drillGridLayer");
+        if (!g) return;
+        let html = "";
+        for (let x = 80; x <= 920; x += 40) {
+          html += `<line x1="${x}" y1="30" x2="${x}" y2="610" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>`;
+        }
+        for (let y = 70; y <= 570; y += 40) {
+          html += `<line x1="40" y1="${y}" x2="960" y2="${y}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>`;
+        }
+        g.innerHTML = html;
+        g.style.display = state.drillShowGrid ? "block" : "none";
       }
 
       // Navigazione
@@ -1545,6 +1742,7 @@
         sidebar.classList.remove("open");
         if (section === "tattica") renderTactics();
         if (section === "lavagna-esercizi") renderDrillBoard();
+        if (section === "calcio7") renderCalcio7();
         if (section === "programma") renderProgram();
         if (section === "matchday") renderMatchDay();
       }
@@ -2415,6 +2613,10 @@
             shape = `<line x1="0" y1="-22" x2="0" y2="10" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="10" rx="6" ry="3" fill="#0f172a"/>`;
           } else if (it.type === "miniGoal") {
             shape = `<rect x="-24" y="-10" width="48" height="20" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3"/>`;
+          } else if (it.type === "note") {
+            const text = escapeHtml(it.text || "Nota");
+            const w = Math.max(100, Math.min(260, text.length * 7.8 + 24));
+            shape = `<rect x="${-w / 2}" y="-16" width="${w}" height="32" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/><text x="0" y="5" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="700">${text}</text>`;
           } else {
             shape = `<circle cx="0" cy="0" r="17" fill="#10b981" stroke="#f8fafc" stroke-width="2.5"/><text x="0" y="5" text-anchor="middle" fill="#052e16" font-size="11" font-weight="900">G</text>`;
           }
@@ -2422,10 +2624,10 @@
         }).join("");
       }
 
-      function addDrillItem(type, label) {
+      function addDrillItem(type, label, extra = {}) {
         if (!state.drillItems) state.drillItems = [];
         const offset = (state.drillItems.length % 7) * 18;
-        state.drillItems.push({ id: uid("di"), type, x: 480 + offset, y: 300 + (offset % 54) });
+        state.drillItems.push({ id: uid("di"), type, x: 480 + offset, y: 300 + (offset % 54), ...extra });
         saveState();
         renderDrillItems();
         showToast(`${label} aggiunto`);
@@ -2439,11 +2641,141 @@
       document.getElementById("btnAddMiniGoal").addEventListener("click", () => addDrillItem("miniGoal", "Porticina"));
       document.getElementById("btnAddDrillPlayer").addEventListener("click", () => addDrillItem("player", "Giocatore"));
 
+      document.getElementById("btnAddDrillNote").addEventListener("click", () => {
+        document.getElementById("drillNoteForm").reset();
+        openModal("modalDrillNote");
+      });
+
+      document.getElementById("drillNoteForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const text = document.getElementById("drillNoteText").value.trim();
+        if (!text) return;
+        addDrillItem("note", "Nota", { text });
+        closeModal("modalDrillNote");
+      });
+
+      document.getElementById("btnToggleDrillGrid").addEventListener("click", () => {
+        state.drillShowGrid = !state.drillShowGrid;
+        const g = document.getElementById("drillGridLayer");
+        if (g) g.style.display = state.drillShowGrid ? "block" : "none";
+        saveState();
+        showToast(state.drillShowGrid ? "Griglia attivata" : "Griglia disattivata");
+      });
+
+      document.getElementById("btnUndoDrillItem").addEventListener("click", () => {
+        if (!state.drillItems || !state.drillItems.length) {
+          showToast("Nessun attrezzo da rimuovere", "warning");
+          return;
+        }
+        state.drillItems.pop();
+        saveState();
+        renderDrillItems();
+        showToast("Ultimo attrezzo rimosso");
+      });
+
       document.getElementById("btnClearDrillItems").addEventListener("click", () => {
         state.drillItems = [];
         saveState();
         renderDrillItems();
         showToast("Attrezzi rimossi", "warning");
+      });
+
+      function renderDrillKeyframesBar() {
+        const chips = document.getElementById("drillKeyframesChips");
+        if (!chips) return;
+        const kfs = state.drillKeyframes || [];
+        if (!kfs.length) {
+          chips.innerHTML = `<span style="font-size:0.76rem;color:var(--text-soft);">Nessun fotogramma salvato</span>`;
+          return;
+        }
+        chips.innerHTML = kfs.map((_, idx) => `
+          <button type="button" class="kf-chip" onclick="window.__applyDrillKeyframe(${idx})">Frame ${idx + 1}</button>
+        `).join("");
+      }
+
+      document.getElementById("btnAddDrillKeyframe").addEventListener("click", () => {
+        if (!state.drillKeyframes) state.drillKeyframes = [];
+        state.drillKeyframes.push({
+          items: (state.drillItems || []).map(it => ({ id: it.id, x: it.x, y: it.y }))
+        });
+        saveState();
+        renderDrillKeyframesBar();
+        showToast(`Fotogramma esercizio ${state.drillKeyframes.length} salvato`);
+      });
+
+      window.__applyDrillKeyframe = idx => {
+        const kf = (state.drillKeyframes || [])[idx];
+        if (!kf) return;
+        kf.items.forEach(ki => {
+          const t = (state.drillItems || []).find(it => it.id === ki.id);
+          if (t) { t.x = ki.x; t.y = ki.y; }
+        });
+        saveState();
+        renderDrillItems();
+      };
+
+      document.getElementById("btnClearDrillKeyframes").addEventListener("click", () => {
+        if (drillAnimFrameId) cancelAnimationFrame(drillAnimFrameId);
+        state.drillKeyframes = [];
+        saveState();
+        renderDrillKeyframesBar();
+        showToast("Fotogrammi esercizio azzerati", "warning");
+      });
+
+      document.getElementById("btnPlayDrillAnimation").addEventListener("click", () => {
+        const kfs = state.drillKeyframes || [];
+        if (kfs.length < 2) {
+          showToast("Salva almeno 2 fotogrammi per animare l'esercizio", "warning");
+          return;
+        }
+        if (drillAnimFrameId) {
+          cancelAnimationFrame(drillAnimFrameId);
+          drillAnimFrameId = null;
+        }
+        const btn = document.getElementById("btnPlayDrillAnimation");
+        btn.disabled = true;
+        btn.textContent = "⏳ Play...";
+
+        const speed = parseFloat(document.getElementById("drillAnimSpeedSelect")?.value || "1") || 1;
+        const stepDuration = Math.round(950 / speed);
+        let seg = 0;
+        let start = null;
+        const initialItems = (state.drillItems || []).map(it => ({ id: it.id, x: it.x, y: it.y }));
+
+        function tick(ts) {
+          if (start === null) start = ts;
+          const p = Math.min(1, (ts - start) / stepDuration);
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const from = kfs[seg], to = kfs[seg + 1];
+
+          (state.drillItems || []).forEach(it => {
+            const a = from.items.find(x => x.id === it.id) || it;
+            const b = to.items.find(x => x.id === it.id) || a;
+            it.x = Math.round(a.x + (b.x - a.x) * ease);
+            it.y = Math.round(a.y + (b.y - a.y) * ease);
+          });
+          renderDrillItems();
+
+          if (p < 1) {
+            drillAnimFrameId = requestAnimationFrame(tick);
+          } else if (seg + 1 < kfs.length - 1) {
+            seg++;
+            start = null;
+            drillAnimFrameId = requestAnimationFrame(tick);
+          } else {
+            setTimeout(() => {
+              initialItems.forEach(ii => {
+                const t = (state.drillItems || []).find(x => x.id === ii.id);
+                if (t) { t.x = ii.x; t.y = ii.y; }
+              });
+              renderDrillItems();
+              btn.disabled = false;
+              btn.textContent = "▶ Play";
+              drillAnimFrameId = null;
+            }, 350);
+          }
+        }
+        drillAnimFrameId = requestAnimationFrame(tick);
       });
 
       function setDrillToolMode(mode, tool = null) {
@@ -2603,9 +2935,291 @@
       };
 
       function renderDrillBoard() {
+        const g = document.getElementById("drillGridLayer");
+        if (g) g.style.display = state.drillShowGrid ? "block" : "none";
+        renderDrillKeyframesBar();
         renderDrillDrawings();
         renderDrillItems();
         renderSavedDrillBoards();
+      }
+
+      // ======================== 3c. CALCIO A 7 ========================
+      function renderC7Players() {
+        const layer = document.getElementById("c7PlayersLayer");
+        if (!layer) return;
+        const slots = state.c7Slots || [];
+        layer.innerHTML = slots.map(s => {
+          const p = (state.c7Players || []).find(item => item.id === s.playerId);
+          const isSel = s.slotId === selectedC7SlotId;
+          const label = p ? `#${p.number}` : s.role;
+          const sub = p ? p.name.split(" ")[0] : "";
+          return `
+            <g class="pitch-node" data-c7slot="${s.slotId}" transform="translate(${s.x}, ${s.y})">
+              <circle cx="0" cy="3" r="24" fill="rgba(0,0,0,0.35)"/>
+              <circle cx="0" cy="0" r="23" fill="${p ? "#38bdf8" : "#0f172a"}" stroke="${isSel ? "#f59e0b" : "#f8fafc"}" stroke-width="${isSel ? 4 : 2.5}"/>
+              <text x="0" y="5" text-anchor="middle" fill="${p ? "#082f49" : "#f8fafc"}" font-size="13" font-weight="900">${escapeHtml(label)}</text>
+              ${sub ? `<text x="0" y="38" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" stroke="rgba(0,0,0,0.65)" stroke-width="3" paint-order="stroke">${escapeHtml(sub)}</text>` : ""}
+            </g>
+          `;
+        }).join("");
+      }
+
+      function renderC7Roster() {
+        const list = document.getElementById("c7RosterList");
+        if (!list) return;
+        const players = state.c7Players || [];
+        if (!players.length) {
+          list.innerHTML = `<div style="font-size:0.8rem;color:var(--text-soft);">Nessuna giocatrice aggiunta. Clicca su <strong>+ Aggiungi Giocatrice</strong>.</div>`;
+          return;
+        }
+        const onPitch = new Set((state.c7Slots || []).map(s => s.playerId).filter(Boolean));
+        list.innerHTML = players.slice().sort((a, b) => a.number - b.number).map(p => `
+          <div class="bench-item" onclick="window.__assignC7Player('${p.id}')">
+            <div><strong>#${p.number}</strong> ${escapeHtml(p.name)} <span class="tag tag-neutral">${p.role}</span></div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:0.74rem;color:${onPitch.has(p.id) ? "var(--info)" : "var(--text-muted)"};">${onPitch.has(p.id) ? "In Campo" : "Panchina"}</span>
+              <button class="btn btn-secondary btn-sm" style="padding:2px 6px;" onclick="event.stopPropagation();window.__editC7Player('${p.id}')">Modifica</button>
+              <button class="btn btn-danger btn-sm" style="padding:2px 6px;" onclick="event.stopPropagation();window.__deleteC7Player('${p.id}')">&times;</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      window.__editC7Player = playerId => {
+        const p = (state.c7Players || []).find(item => item.id === playerId);
+        if (!p) return;
+        document.getElementById("c7PlayerId").value = p.id;
+        document.getElementById("c7PlayerName").value = p.name;
+        document.getElementById("c7PlayerNumber").value = p.number;
+        document.getElementById("c7PlayerRole").value = p.role;
+        document.getElementById("modalC7PlayerTitle").textContent = "Modifica Giocatrice (Calcio a 7)";
+        openModal("modalC7Player");
+      };
+
+      window.__assignC7Player = playerId => {
+        if (!selectedC7SlotId) {
+          showToast("Seleziona prima una posizione sul campo", "warning");
+          return;
+        }
+        (state.c7Slots || []).forEach(s => { if (s.playerId === playerId) s.playerId = null; });
+        const target = (state.c7Slots || []).find(s => s.slotId === selectedC7SlotId);
+        if (target) target.playerId = playerId;
+        saveState();
+        renderC7Players();
+        renderC7Roster();
+      };
+
+      window.__deleteC7Player = playerId => {
+        state.c7Players = (state.c7Players || []).filter(p => p.id !== playerId);
+        (state.c7Slots || []).forEach(s => { if (s.playerId === playerId) s.playerId = null; });
+        saveState();
+        renderCalcio7();
+      };
+
+      document.getElementById("c7FormationSelect").addEventListener("change", e => {
+        const name = e.target.value;
+        state.c7Formation = name;
+        const coords = C7_FORMATIONS[name] || C7_FORMATIONS["2-3-1"];
+        state.c7Slots = coords.map((pos, idx) => ({
+          slotId: `c7s${idx}`,
+          x: pos.x,
+          y: pos.y,
+          role: pos.role,
+          playerId: state.c7Slots?.[idx]?.playerId || null
+        }));
+        selectedC7SlotId = null;
+        saveState();
+        renderCalcio7();
+      });
+
+      document.getElementById("btnAddC7Player").addEventListener("click", () => {
+        document.getElementById("c7PlayerForm").reset();
+        document.getElementById("c7PlayerId").value = "";
+        document.getElementById("modalC7PlayerTitle").textContent = "Nuova Giocatrice (Calcio a 7)";
+        openModal("modalC7Player");
+      });
+
+      document.getElementById("c7PlayerForm").addEventListener("submit", e => {
+        e.preventDefault();
+        if (!state.c7Players) state.c7Players = [];
+        const id = document.getElementById("c7PlayerId").value;
+        const payload = {
+          id: id || uid("c7p"),
+          name: document.getElementById("c7PlayerName").value.trim(),
+          number: parseInt(document.getElementById("c7PlayerNumber").value, 10) || 10,
+          role: document.getElementById("c7PlayerRole").value
+        };
+        if (id) {
+          const idx = state.c7Players.findIndex(p => p.id === id);
+          if (idx >= 0) state.c7Players[idx] = payload;
+          showToast("Giocatrice aggiornata");
+        } else {
+          state.c7Players.push(payload);
+          showToast("Giocatrice aggiunta al Calcio a 7");
+        }
+        saveState();
+        closeModal("modalC7Player");
+        renderCalcio7();
+      });
+
+      function renderC7KeyframesBar() {
+        const chips = document.getElementById("c7KeyframesChips");
+        if (!chips) return;
+        const kfs = state.c7Keyframes || [];
+        if (!kfs.length) {
+          chips.innerHTML = `<span style="font-size:0.76rem;color:var(--text-soft);">Nessun fotogramma salvato</span>`;
+          return;
+        }
+        chips.innerHTML = kfs.map((_, idx) => `
+          <button type="button" class="kf-chip" onclick="window.__applyC7Keyframe(${idx})">Frame ${idx + 1}</button>
+        `).join("");
+      }
+
+      document.getElementById("btnAddC7Keyframe").addEventListener("click", () => {
+        if (!state.c7Keyframes) state.c7Keyframes = [];
+        state.c7Keyframes.push({
+          slots: (state.c7Slots || []).map(s => ({ slotId: s.slotId, x: s.x, y: s.y }))
+        });
+        saveState();
+        renderC7KeyframesBar();
+        showToast(`Fotogramma C7 ${state.c7Keyframes.length} salvato`);
+      });
+
+      window.__applyC7Keyframe = idx => {
+        const kf = (state.c7Keyframes || [])[idx];
+        if (!kf) return;
+        kf.slots.forEach(ks => {
+          const t = (state.c7Slots || []).find(s => s.slotId === ks.slotId);
+          if (t) { t.x = ks.x; t.y = ks.y; }
+        });
+        saveState();
+        renderC7Players();
+      };
+
+      document.getElementById("btnClearC7Keyframes").addEventListener("click", () => {
+        if (c7AnimFrameId) cancelAnimationFrame(c7AnimFrameId);
+        state.c7Keyframes = [];
+        saveState();
+        renderC7KeyframesBar();
+        showToast("Fotogrammi C7 azzerati", "warning");
+      });
+
+      document.getElementById("btnPlayC7Animation").addEventListener("click", () => {
+        const kfs = state.c7Keyframes || [];
+        if (kfs.length < 2) {
+          showToast("Salva almeno 2 fotogrammi per animare lo schema C7", "warning");
+          return;
+        }
+        if (c7AnimFrameId) {
+          cancelAnimationFrame(c7AnimFrameId);
+          c7AnimFrameId = null;
+        }
+
+        const btn = document.getElementById("btnPlayC7Animation");
+        btn.disabled = true;
+        btn.textContent = "⏳ Riproduzione...";
+
+        const speed = parseFloat(document.getElementById("c7AnimSpeedSelect")?.value || "1") || 1;
+        const stepDuration = Math.round(950 / speed);
+        let seg = 0;
+        let start = null;
+        const initialCoords = (state.c7Slots || []).map(s => ({ slotId: s.slotId, x: s.x, y: s.y }));
+
+        kfs[0].slots.forEach(ks => {
+          const t = (state.c7Slots || []).find(s => s.slotId === ks.slotId);
+          if (t) { t.x = ks.x; t.y = ks.y; }
+        });
+        renderC7Players();
+
+        function tick(ts) {
+          if (start === null) start = ts;
+          const p = Math.min(1, (ts - start) / stepDuration);
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const from = kfs[seg], to = kfs[seg + 1];
+
+          (state.c7Slots || []).forEach(slot => {
+            const a = from.slots.find(x => x.slotId === slot.slotId) || slot;
+            const b = to.slots.find(x => x.slotId === slot.slotId) || a;
+            slot.x = Math.round(a.x + (b.x - a.x) * ease);
+            slot.y = Math.round(a.y + (b.y - a.y) * ease);
+          });
+          renderC7Players();
+
+          if (p < 1) {
+            c7AnimFrameId = requestAnimationFrame(tick);
+          } else if (seg + 1 < kfs.length - 1) {
+            seg++;
+            start = null;
+            c7AnimFrameId = requestAnimationFrame(tick);
+          } else {
+            setTimeout(() => {
+              initialCoords.forEach(ic => {
+                const s = (state.c7Slots || []).find(x => x.slotId === ic.slotId);
+                if (s) { s.x = ic.x; s.y = ic.y; }
+              });
+              renderC7Players();
+              btn.disabled = false;
+              btn.textContent = "▶ Play Schema";
+              c7AnimFrameId = null;
+            }, 350);
+          }
+        }
+        c7AnimFrameId = requestAnimationFrame(tick);
+      });
+
+      const c7Svg = document.getElementById("c7PitchSvg");
+      let draggingC7SlotId = null;
+
+      function getC7SvgPoint(evt) {
+        const pt = c7Svg.createSVGPoint();
+        pt.x = evt.clientX;
+        pt.y = evt.clientY;
+        const ctm = c7Svg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const p = pt.matrixTransform(ctm.inverse());
+        return { x: Math.max(70, Math.min(930, p.x)), y: Math.max(55, Math.min(585, p.y)) };
+      }
+
+      c7Svg.addEventListener("pointerdown", e => {
+        const node = e.target.closest("[data-c7slot]");
+        if (node) {
+          draggingC7SlotId = node.dataset.c7slot;
+          selectedC7SlotId = draggingC7SlotId;
+          const slot = (state.c7Slots || []).find(s => s.slotId === selectedC7SlotId);
+          document.getElementById("c7SelectedHint").textContent = slot
+            ? `Slot selezionato: ${slot.role} — clicca una giocatrice sotto per assegnarla.`
+            : "Clicca su una pedina sul campo per assegnare una giocatrice.";
+          renderC7Players();
+          c7Svg.setPointerCapture(e.pointerId);
+        } else {
+          selectedC7SlotId = null;
+          document.getElementById("c7SelectedHint").textContent = "Clicca su una pedina sul campo per assegnare una giocatrice.";
+          renderC7Players();
+        }
+      });
+
+      c7Svg.addEventListener("pointermove", e => {
+        if (!draggingC7SlotId) return;
+        const pt = getC7SvgPoint(e);
+        const slot = (state.c7Slots || []).find(s => s.slotId === draggingC7SlotId);
+        if (slot) {
+          slot.x = Math.round(pt.x);
+          slot.y = Math.round(pt.y);
+          const g = c7Svg.querySelector(`[data-c7slot="${draggingC7SlotId}"]`);
+          if (g) g.setAttribute("transform", `translate(${slot.x}, ${slot.y})`);
+        }
+      });
+
+      c7Svg.addEventListener("pointerup", () => {
+        if (draggingC7SlotId) { draggingC7SlotId = null; saveState(); }
+      });
+
+      function renderCalcio7() {
+        const sel = document.getElementById("c7FormationSelect");
+        if (sel) sel.value = state.c7Formation || "2-3-1";
+        renderC7KeyframesBar();
+        renderC7Players();
+        renderC7Roster();
       }
 
       // ======================== 4. PROGRAMMA ========================
@@ -2689,8 +3303,12 @@
       }
 
       function renderMatchDay() {
-        document.getElementById("matchClockDisplay").textContent = formatClock(matchSeconds);
-        document.getElementById("matchScoreboard").textContent = `Noi ${matchGoalsFor} - ${matchGoalsAgainst} Loro`;
+        const clockEl = document.getElementById("matchClockDisplay");
+        const scoreEl = document.getElementById("matchScoreboard");
+        if (!clockEl || !scoreEl) return;
+
+        clockEl.textContent = formatClock(matchSeconds);
+        scoreEl.textContent = `Noi ${matchGoalsFor} - ${matchGoalsAgainst} Loro`;
 
         const selPlayer = state.players.find(p => p.id === selectedMatchPlayerId);
         document.getElementById("matchSelectedLabel").textContent = selPlayer
@@ -2881,6 +3499,7 @@
         renderTactics();
         renderDrills();
         renderDrillBoard();
+        renderCalcio7();
         renderProgram();
         renderMatchDay();
       }
